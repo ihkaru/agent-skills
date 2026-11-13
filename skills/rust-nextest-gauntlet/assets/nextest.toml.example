@@ -1,0 +1,20 @@
+# Example .config/nextest.toml for repositories using nextest-gate.
+# The gate injects JUnit for the selected profile, but keeping a CI profile
+# here makes `cargo nextest run --profile ci` behave the same outside the gate.
+
+[profile.default]
+fail-fast = false
+
+[profile.ci]
+fail-fast = false
+# Flaky network/FS tests get two chances in CI, but stay bounded.
+retries = 2
+slow-timeout = { period = "30s", terminate-after = 4 }
+status-level = "fail"
+final-status-level = "slow"
+
+# Optional: only needed if you run `cargo nextest run --profile ci` directly.
+# nextest-gate supplies this automatically via --tool-config-file.
+[profile.ci.junit]
+path = "junit.xml"
+report-name = "nextest-run"

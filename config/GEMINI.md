@@ -10,7 +10,8 @@
 - When a framework already establishes architectural conventions (e.g. FastAPI, NestJS, Next.js, Django, Go idiomatic layouts, Rust idiomatic traits), always prioritize the framework's native conventions and patterns over ad-hoc custom designs.
 
 ## 3. Parallelizable & Hermetic Testing
-- Always design tests to be executable in parallel (e.g. `pytest -n auto`, `cargo test`, `go test -parallel`).
+- Always design tests to be executable in parallel (e.g. `pytest -n auto`, `cargo nextest run`, `go test -parallel`).
+- **Rust doctest integrity:** `cargo nextest run` does NOT execute doctests. Always pair it with `cargo test --doc` (or run `nextest-gate`), otherwise doc examples are silently untested.
 - Tests must be stateless and hermetic:
   - No shared mutable globals or static state.
   - Mock external network calls and I/O using DI contracts.
@@ -112,3 +113,10 @@ When building or recommending tools and skills for AI agents:
 - **Zero Known CVEs Policy:** Whenever modifying or adding dependencies (`composer.json`, `package.json`, `requirements.txt`, `poetry.lock`, `uv.lock`, `go.mod`, `Cargo.toml`, `pom.xml`, etc.), agents must run `osv-scanner-gate --staged` or `osv-scanner scan source <path>` before committing.
 - **Guided Remediation First:** If vulnerabilities are found, resolve them via `osv-scanner fix` or explicit package upgrade to non-vulnerable versions.
 - **Audited Exemptions via osv-scanner.toml:** If a vulnerability cannot be updated immediately due to upstream constraints, it MUST be formally recorded in the repository's `osv-scanner.toml` under `[[IgnoredVulns]]` with a strict `ignoreUntil` date and rationale. Never bypass security gates silently.
+
+## 16. Rust Test Execution & Doctest Integrity (cargo-nextest)
+- **One command, two runners:** For Rust repositories, run `nextest-gate` (or explicitly `cargo nextest run` followed by `cargo test --doc`). Never replace the pair with a single `cargo nextest run`.
+- **Doctests are not optional:** nextest cannot execute doctests; skipping `cargo test --doc` silently removes coverage for doc examples. `--no-doctest` is for emergency debugging only, never CI.
+- **Evidence over logs:** Prefer `nextest-gate --json` (JUnit-backed) so failures, counts, and exit codes are machine-readable.
+- **CI profile discipline:** Keep `retries`, timeouts, and `fail-fast = false` in the `ci` profile; local runs stay strict and fast.
+- **Clippy stays separate:** Rust style enforcement remains `cargo clippy --all-targets --all-features -- -D warnings` (optionally `nextest-gate --clippy`); nextest is not a linter.

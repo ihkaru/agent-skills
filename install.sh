@@ -185,6 +185,15 @@ if [ -f "${SCRIPT_DIR}/skills/osv-scanner/scripts/osv_scanner_gate.py" ]; then
     echo "  ✅ Command: osv-scanner-gate / osv-gate"
 fi
 
+# nextest-gate
+if [ -f "${SCRIPT_DIR}/skills/rust-nextest-gauntlet/scripts/nextest_gate.py" ]; then
+    ln -sf "${SCRIPT_DIR}/skills/rust-nextest-gauntlet/scripts/nextest_gate.py" "${TARGET_BIN_DIR}/nextest-gate"
+    if [ "$(id -u)" -eq 0 ]; then
+        ln -sf "${SCRIPT_DIR}/skills/rust-nextest-gauntlet/scripts/nextest_gate.py" "/usr/local/bin/nextest-gate"
+    fi
+    echo "  ✅ Command: nextest-gate"
+fi
+
 # Auto-install unified pre-commit hook into repository
 if [ -d "${SCRIPT_DIR}/.git" ]; then
     python3 "${SCRIPT_DIR}/skills/arc42-architect/scripts/arc42-lint.py" --install-hook "${SCRIPT_DIR}" >/dev/null 2>&1 || true
@@ -207,6 +216,9 @@ if [ -f "${SCRIPT_DIR}/skills/arc42-architect/tests/test_arc42_lint.py" ]; then
 fi
 if [ -f "${SCRIPT_DIR}/skills/osv-scanner/tests/test_osv_scanner_gate.py" ]; then
     python3 "${SCRIPT_DIR}/skills/osv-scanner/tests/test_osv_scanner_gate.py"
+fi
+if [ -f "${SCRIPT_DIR}/skills/rust-nextest-gauntlet/tests/test_nextest_gate.py" ]; then
+    python3 "${SCRIPT_DIR}/skills/rust-nextest-gauntlet/tests/test_nextest_gate.py"
 fi
 
 echo ""

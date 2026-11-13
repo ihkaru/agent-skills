@@ -49,8 +49,15 @@ A disciplined, repo-agnostic engineering configuration, skills, and deterministi
 - **`codegraph-impact`**: AST & CodeGraph blast radius analyzer (callers, callees, affected test suites).
 - **`static-srp-analyzer`**: Deterministic static analyzer detecting bloated components (>180 lines, >50 lines functions) and abstraction bypasses.
 - **`vsa-boundary-checker`**: Architectural boundary linter forbidding cross-slice direct imports.
+- **`nextest-gate`**: Rust test gate pairing `cargo nextest run` with mandatory `cargo test --doc` (nextest cannot run doctests), with JUnit evidence and typed exit codes.
 
-### 7. Global & Repo-Level Guidelines
+### 7. Rust Nextest & Doctest Gate (`rust-nextest-gauntlet`)
+- Runs `cargo nextest run` for fast, process-per-test execution with retries, timeouts, and JUnit XML.
+- **Always pairs it with `cargo test --doc`**, because nextest does not run doctests and doc examples would otherwise be silently untested.
+- Agent-first CLI: `--json`, `--dry-run`, `--staged` fast path, typed exit codes, no prompts or ANSI.
+- Reference-only integration with [BeautifulRust](https://github.com/morganlinton/BeautifulRust): combines `rust-best-practices`, `rust-review`, `rust-port`, and its clippy lint set without vendoring upstream.
+
+### 8. Global & Repo-Level Guidelines
 - `GEMINI.md` / `AGENTS.md` universal standing rules.
 - Portable, git-ready repository-level `GEMINI.md` generation rules (zero external paths, zero hardcoded secrets).
 
@@ -92,6 +99,7 @@ python3 ~/.agent-skills/skills/thinkstation-coolify/scripts/test_coolify_control
 python3 ~/.agent-skills/skills/zero-mock-detector/tests/test_detector.py
 python3 ~/.agent-skills/skills/arc42-architect/tests/test_arc42_lint.py
 python3 ~/.agent-skills/skills/osv-scanner/tests/test_osv_scanner_gate.py
+python3 ~/.agent-skills/skills/rust-nextest-gauntlet/tests/test_nextest_gate.py
 ```
 
 ---

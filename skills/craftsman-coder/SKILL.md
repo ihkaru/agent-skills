@@ -119,7 +119,7 @@ python3 ~/.gemini/config/skills/craftsman-coder/scripts/codegraph_impact.py <pat
      *(If manifests/lockfiles were modified, scans for known CVEs before committing. Resolves via `osv-scanner fix`).*
   5. **Linter & Static Analysis** (e.g. `ruff check .`, `eslint`, `golangci-lint`)
   6. **Type Checking** (e.g. `mypy`, `tsc --noEmit`)
-  7. **Full Test Suite** executed in parallel (e.g. `pytest -n auto`, `go test -parallel 4 ./...`)
+  7. **Full Test Suite** executed in parallel (e.g. `pytest -n auto`, `go test -parallel 4 ./...`, Rust: `nextest-gate --profile ci`). For Rust, never run only `cargo nextest run`: nextest skips doctests, so the gate also runs `cargo test --doc`.
 - Provide terminal evidence (exit codes, passing test summary) in your final response.
 
 ---
@@ -130,6 +130,12 @@ python3 ~/.gemini/config/skills/craftsman-coder/scripts/codegraph_impact.py <pat
   `osv-scanner-gate` / [`skills/osv-scanner/`](../osv-scanner/)
   - High-performance, language-agnostic dependency CVE scanner and remediation gate.
   - Zero-overhead git staged mode (`osv-scanner-gate --staged`), machine-readable JSON output, and `osv-scanner fix` guided remediation.
+
+- **Rust nextest + doctest Gate:**
+  `nextest-gate` / [`skills/rust-nextest-gauntlet/`](../rust-nextest-gauntlet/)
+  - Runs `cargo nextest run` for fast process-per-test execution with JUnit evidence.
+  - Always pairs it with `cargo test --doc`, because nextest cannot execute doctests.
+  - `--json`, `--dry-run`, `--staged` fast path, typed exit codes (0/1/2), optional `--clippy`.
 
 - **Zero-Mock & Silent Fallback Static Detector:**
   `detect-mocks` / [`skills/zero-mock-detector/`](../zero-mock-detector/)

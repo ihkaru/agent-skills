@@ -13,3 +13,11 @@
   language: python
   pass_filenames: false
   always_run: true
+
+- id: nextest-gate
+  name: Rust nextest + doctest gate
+  description: Runs cargo-nextest for test binaries and cargo test --doc for doctests, which nextest cannot run
+  entry: nextest-gate --staged
+  language: python
+  pass_filenames: false
+  always_run: true
