@@ -1,8 +1,8 @@
 # 3. Konteks dan Cakupan (Context and Scope)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -25,6 +25,7 @@ C4Context
     System_Ext(infisical, "Infisical Secret Vault", "Manajemen kredensial terpusat & Universal Machine Auth.")
     System_Ext(gitrepo, "Git VCS & Hooks", "Sistem kontrol versi lokal dan git pre-commit runner.")
     System_Ext(coolify, "ThinkStation Coolify Server", "Infrastruktur container server mandiri via Tailscale.")
+    System_Ext(rustchain, "Rust Toolchain (cargo-nextest)", "Compiler dan runner test eksternal untuk test binary serta doctest.")
 
     Rel(developer, agentskills, "Memasang & menjalankan kakas via terminal", "CLI")
     Rel(agent, agentskills, "Membaca SKILL.md dan memanggil kakas verifikasi", "CLI / JSON")
@@ -32,6 +33,7 @@ C4Context
     Rel(agentskills, osvdev, "Batch HTTP query celah CVE dependensi", "IF-03: HTTPS / REST")
     Rel(agentskills, infisical, "Mengambil secret dan token SSH", "IF-02: REST API")
     Rel(agentskills, coolify, "Menginspeksi log & query database container", "IF-04: SSH over Tailscale")
+    Rel(agentskills, rustchain, "Menjalankan test binary dan doctest Rust", "IF-01: CLI")
     Rel(agentskills, agent, "Menyajikan hasil verifikasi deterministik", "IF-01: JSON / Stdout")
 ```
 
@@ -43,7 +45,7 @@ Berikut adalah daftar antarmuka formal yang menghubungkan komponen internal `age
 
 | ID Interface | Nama Antarmuka | Protokol / Format | Deskripsi & Komponen Pengguna |
 |:---|:---|:---|:---|
-| IF-01 | Antigravity CLI / AGY Runner Interface | Process execution / JSON / Stdout | Antarmuka pemanggilan kakas CLI (`static-srp-analyzer`, `codegraph-impact`, `vsa-boundary-checker`, `detect-mocks`, `arc42-lint`, `osv-scanner-gate`) oleh IDE atau AGY agent. |
+| IF-01 | Antigravity CLI / AGY Runner Interface | Process execution / JSON / Stdout | Antarmuka pemanggilan kakas CLI (`static-srp-analyzer`, `codegraph-impact`, `vsa-boundary-checker`, `detect-mocks`, `arc42-lint`, `osv-scanner-gate`, `nextest-gate`) oleh IDE atau AGY agent. |
 | IF-02 | Infisical Universal Auth API | HTTPS / JSON REST API | Antarmuka autentikasi mesin terpusat untuk injeksi secret runtime dan provisi SSH key tanpa menyimpan password di disk lokal. |
 | IF-03 | Google OSV.dev Batch Vulnerability API | HTTPS / JSON REST API (HTTP/2) | Antarmuka kueri batch terdistribusi untuk mengecek *package hash* dan versi manifest terhadap database CVE terbuka di `api.osv.dev`. |
 | IF-04 | Tailscale Mesh & SSH Transport | Encrypted WireGuard / SSH Protocol | Antarmuka transportasi aman untuk manajemen kontainer Coolify dan query database jarak jauh (`*.dvlpid.my.id`). |

@@ -1,8 +1,8 @@
 # 4. Strategi Solusi (Solution Strategy)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -45,3 +45,9 @@ Dokumentasi bukan berkas statis yang mati. Dengan menyematkan commit hash dan ti
 ### 3. Pola Dual-Tier Verification (Global Invariant vs Local Debt Ledger)
 - **Tingkat Global (Alat & Aturan)**: Kakas seperti `detect-mocks` dan `osv-scanner-gate` bersikap tidak kenal kompromi (*strict AST invariant*), menolak mock dan dummy stubs di jalur produksi.
 - **Tingkat Repositori (Debt Ledger)**: Jika ada batasan perangkat keras nyata, bug upstream framework, atau integrasi pihak ketiga yang belum selesai, pengecualian dicatat secara jujur dan transparan di dalam repositori bersangkutan (`docs/TECHNICAL_DEBT.md` atau `osv-scanner.toml`) lengkap dengan tanggal batas kedaluwarsa (`ignoreUntil`).
+
+### 4. Pola Runner Berpasangan untuk Cakupan Test Rust (*Paired Runner Completeness*)
+Runner cepat dan cakupan test bukanlah trade-off yang boleh diselesaikan dengan mengorbankan salah satunya:
+- `cargo nextest run` diadopsi untuk test binary karena eksekusi per proses, retry terbatas, timeout, dan JUnit XML.
+- `cargo test --doc` dijalankan **selalu**, karena nextest tidak mengeksekusi doctest; kedua fase digabung dalam satu gerbang (`nextest-gate`) agar tidak ada jalur yang dapat memilih salah satu saja.
+- Konfigurasi profil nextest repositori tidak ditimpa: gate hanya menambahkan blok `junit` pada nama profil yang sama melalui `--tool-config-file` sementara.

@@ -1,8 +1,8 @@
 # 6. Alur Eksekusi Sistem (Runtime View)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -38,8 +38,8 @@ sequenceDiagram
         end
     end
 
-    Inst->>Target: Symlink seluruh CLI (osv-scanner-gate, arc42-lint, detect-mocks, dll.)
-    Inst->>Inst: Eksekusi The Gauntlet (7 rangkaian unit tests)
+    Inst->>Target: Symlink seluruh CLI (osv-scanner-gate, arc42-lint, detect-mocks, nextest-gate, dll.)
+    Inst->>Inst: Eksekusi The Gauntlet (8 rangkaian unit tests)
     Inst-->>Dev: Sukses (Semua kakas aktif di PATH terminal)
 ```
 
@@ -97,3 +97,44 @@ Ketika agen AI ditugaskan merefaktor atau memperbaiki bug pada fungsi kritis:
    - Menjalankan `detect-mocks` untuk memastikan tidak ada mock yang bocor ke kode produksi.
    - Menjalankan `osv-scanner-gate --staged` untuk memastikan tidak ada CVE baru yang masuk.
 5. **Bukti Terminal (EVIDENCE)**: Menyajikan log terminal exit code `0` sebagai bukti keberhasilan.
+
+---
+
+## 6.4 Skenario 4: Verifikasi Test Rust Berpasangan (`nextest-gate`)
+
+Skenario ini terjadi ketika agen atau pengembang memverifikasi repositori Rust. `nextest-gate` mengeksekusi dua runner secara berurutan dan tidak pernah menggantikan keduanya dengan satu perintah saja:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Agent as AI Agent / Developer
+    participant Gate as nextest-gate (Python)
+    participant NX as cargo-nextest
+    participant CT as cargo test --doc
+    participant FS as target/nextest/<profile>/junit.xml
+
+    Agent->>Gate: nextest-gate --profile ci --json
+    Gate->>Gate: Preflight: cek cargo & cargo-nextest di PATH
+    alt Toolchain Tidak Lengkap
+        Gate-->>Agent: Exit 2 (setup error + petunjuk instalasi)
+    else Toolchain Tersedia
+        Gate->>Gate: Hapus JUnit basi & tulis tool-config JUnit sementara
+        Gate->>NX: cargo nextest run --profile ci --no-fail-fast
+        alt Tidak Ada File Rust yang Di-stage (mode --staged)
+            Gate-->>Agent: Exit 0 (skip <0.1s, tanpa menyentuh cargo)
+        else Test Binary Gagal
+            NX-->>Gate: Exit 100 (test gagal) / 101 (build gagal)
+            Gate->>FS: Baca JUnit untuk daftar test gagal
+        else Test Binary Lulus
+            NX-->>Gate: Exit 0
+        end
+        Gate->>CT: cargo test --doc (doctest yang tidak dijalankan nextest)
+        CT-->>Gate: Exit 0 / non-zero + ringkasan "test result:"
+        Gate-->>Agent: Exit 0 (lulus) / 1 (verifikasi gagal), payload JSON di stdout
+    end
+```
+
+Kontrak penting skenario ini:
+1. **Doctest tidak pernah opsional di CI.** Flag `--no-doctest` hanya untuk debugging darurat; menghilangkannya berarti contoh kode di dokumentasi berhenti diuji tanpa ada kegagalan pipeline.
+2. **Bukti terstruktur.** Laporan JUnit dihapus sebelum eksekusi agar kegagalan build tidak membaca laporan lama, lalu jumlah `passed`/`failed`/`skipped`/`flaky` diteruskan ke agen.
+3. **Pemisahan kegagalan.** Kegagalan verifikasi (test, doctest, build, clippy) menghasilkan exit `1`; kegagalan lingkungan (toolchain tidak ada, profil tidak valid) menghasilkan exit `2`.

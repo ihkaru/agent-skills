@@ -1,8 +1,8 @@
 # 9. Keputusan Arsitektur (Architecture Decisions - ADR)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -43,3 +43,12 @@ Dokumen ini mendokumentasikan Rekam Jejak Keputusan Arsitektur (*Architectural D
 * **Keputusan**: Menerapkan mode `--staged` pada `osv-scanner-gate` dan `arc42-pre-commit`. Jika tidak ada manifest atau file sumber relevan yang di-*stage*, gatekeeper langsung keluar dengan exit code `0` dalam waktu kurang dari 50 milidetik.
 * **Konsekuensi Positif**: Developer experience (DX) tetap sangat responsif; pemindaian mendalam hanya terjadi ketika ada perubahan dependensi atau arsitektur nyata.
 * **Risks Created**: RISK-04
+
+---
+
+### ADR-05: `cargo-nextest` Diwajibkan Berpasangan dengan `cargo test --doc`
+
+* **Konteks**: `cargo nextest run` jauh lebih cepat dan lebih informatif daripada `cargo test` (listing test, proses terisolasi per test, retry, timeout, JUnit), tetapi secara eksplisit **tidak mendukung doctest**. Repositori Rust yang menganggap contoh kode di dokumentasi sebagai test akan kehilangan cakupan itu secara senyap ketika berpindah ke nextest, tanpa ada pipeline yang gagal.
+* **Keputusan**: Menyediakan gerbang `nextest-gate` yang selalu menjalankan `cargo nextest run` **dan** `cargo test --doc` dalam satu invokasi, dengan format bukti JUnit XML yang stabil, exit code bertipe (`0` lulus/skip, `1` gagal verifikasi, `2` kesalahan lingkungan), serta mode `--staged`, `--json`, dan `--dry-run`. Blok JUnit diinjeksikan via `--tool-config-file` agar konfigurasi nextest repositori tetap utuh.
+* **Konsekuensi Positif**: Cakupan doctest tidak bisa hilang tanpa suara; agen memperoleh bukti terstruktur (jumlah lulus/gagal/flaky dan nama test gagal) tanpa mem-parsing log berwarna; retry dan timeout milik profil `ci` repositori tetap dihormati.
+* **Risks Created**: RISK-05

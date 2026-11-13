@@ -1,8 +1,8 @@
 # 2. Batasan Arsitektur (Architecture Constraints)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -41,3 +41,4 @@ Berdasarkan Tenet 9 Panduan Global, semua kakas CLI yang dihasilkan repositori i
 | **CON-05** | **Modular Numbered Files (arc42 Standard)** | Dokumentasi arsitektur dilarang dibuat sebagai satu file markdown monolitik raksasa. Wajib dipecah menjadi berkas bernomor `01_` hingga `12_` di `docs/architecture/`. |
 | **CON-06** | **Git Provenance Mandatory Callout** | Setiap berkas dokumentasi arsitektur wajib memuat blok metadata provenance commit SHA, timestamp, dan path terawasi di awal dokumen untuk memfasilitasi audit drift otomatis oleh `arc42-lint`. |
 | **CON-07** | **Zero Scratch File Pollution** | Dilarang menyimpan file sementara agen (`notes.md`, `scratch_*.py`, file log ad-hoc) di dalam direktori produksi kode sumber. |
+| **CON-08** | **Ketergantungan Toolchain Rust Eksternal** | Verifikasi Rust membutuhkan `cargo` dan `cargo-nextest` pada `PATH` repositori target (`cargo install cargo-nextest --locked`). Ketiadaan toolchain wajib dilaporkan sebagai exit `2` dengan petunjuk instalasi, dan fase `cargo test --doc` tidak boleh dihilangkan karena nextest tidak mengeksekusi doctest. |

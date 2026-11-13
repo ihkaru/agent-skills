@@ -1,8 +1,8 @@
 # 10. Persyaratan Mutu (Quality Requirements)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -15,7 +15,8 @@ Dokumen ini mendokumentasikan skenario mutu terukur menggunakan pohon kualitas Q
 ```text
 Kualitas agent-skills
 ├── #correctness
-│   └── QS-01: Inspeksi AST Tanpa Mock & Verifikasi Deterministik
+│   ├── QS-01: Inspeksi AST Tanpa Mock & Verifikasi Deterministik
+│   └── QS-06: Integritas Cakupan Doctest Rust
 ├── #performance
 │   └── QS-02: Eksekusi Pra-Commit Cepat (<0.05s) & Kueri Batch
 ├── #maintainability
@@ -67,3 +68,11 @@ Kualitas agent-skills
 * **Stimulus**: Agen Antigravity menjalankan kakas dengan flag `--json` melalui subproses CLI non-interaktif.
 * **Respon Sistem**: Kakas mengembalikan payload JSON valid, bebas dari kode warna ANSI, dan tanpa menunggu masukan dari keyboard pengguna (`stdin`).
 * **Ukuran Sukses**: Agen berhasil memproses status hasil pengujian dan metadata pelanggaran secara otomatis 100% tanpa hambatan timeout.
+
+---
+
+### QS-06: Cakupan Doctest Rust Tidak Hilang Saat Beralih ke Nextest
+* **Quality Property**: #correctness
+* **Stimulus**: Repositori Rust beralih dari `cargo test` ke `cargo nextest run`, sementara sebagian invariannya hanya diuji lewat contoh kode di dokumentasi (`///`).
+* **Respon Sistem**: `nextest-gate` menjalankan `cargo nextest run` untuk test binary lalu `cargo test --doc` untuk doctest dalam satu invokasi; kegagalan pada salah satu fase menghasilkan exit `1` beserta nama test/doctest yang gagal.
+* **Ukuran Sukses**: Doctest yang gagal selalu menggagalkan gerbang; gate melaporkan jumlah `passed`/`failed`/`skipped`/`flaky` dari JUnit dan ringkasan `test result:` doctest. Tidak ada jalur CI yang dapat melewati fase doctest tanpa flag eksplisit `--no-doctest`.

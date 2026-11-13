@@ -1,8 +1,8 @@
 # 8. Konsep Lintas-Sektoral (Cross-Cutting Concepts)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -12,7 +12,7 @@ Dokumen ini mendokumentasikan pola, mekanisme, dan pendekatan menyeluruh yang di
 
 ## 8.1 Standar Kode Keluar Deterministik (*Deterministic Exit Codes*)
 
-Setiap alat CLI (`static-srp-analyzer`, `arc42-lint`, `detect-mocks`, `osv-scanner-gate`, `vsa-boundary-checker`) wajib mematuhi konvensi status exit code berikut:
+Setiap alat CLI (`static-srp-analyzer`, `arc42-lint`, `detect-mocks`, `osv-scanner-gate`, `vsa-boundary-checker`, `nextest-gate`) wajib mematuhi konvensi status exit code berikut:
 
 | Exit Code | Makna / Kondisi | Respon Sistem / Agen AI |
 |:---:|:---|:---|
@@ -48,3 +48,15 @@ Seluruh unit test di dalam `skills/*/tests/` dirancang dengan prinsip:
 Mengikuti aturan Tenet 14:
 - Dilarang membungkus error dengan `except Exception: pass` atau mengembalikan nilai dummy palsu (`return True`, `return 0`, `Ok(())`) tanpa eksekusi nyata.
 - Apabila suatu fungsionalitas belum diimplementasikan atau dependensi belum tersedia, kode wajib melempar eksepsi bertipe eksplisit (`raise NotImplementedError(...)`) agar agen atau developer segera menyadari kegagalan tersebut.
+
+---
+
+## 8.5 Integritas Doctest & Bukti Pengujian Rust (`nextest-gate`)
+
+`cargo-nextest` adalah runner utama untuk test binary (proses terisolasi per test), tetapi **tidak mengeksekusi doctest**. Karena itu integrasi Rust di repositori ini menetapkan pola berpasangan:
+
+- **Satu gerbang, dua runner.** `nextest-gate` menjalankan `cargo nextest run` lalu `cargo test --doc`. Mengganti keduanya dengan satu `cargo nextest run` dianggap regresi cakupan, bukan optimasi.
+- **Konfigurasi diinjeksi, bukan ditimpa.** Blok `[profile.<profile>.junit]` ditulis ke file tool-config sementara melalui `--tool-config-file`, sehingga `retries`, `slow-timeout`, dan `fail-fast` milik `.config/nextest.toml` repositori tetap berlaku. Profil turunan lintas lapisan config tidak didukung nextest (gagal dengan exit `96`), jadi gate menambahkan JUnit pada nama profil yang sama.
+- **Bukti stabil.** JUnit XML dipilih sebagai format bukti karena `libtest-json` masih eksperimental (`NEXTEST_EXPERIMENTAL_LIBTEST_JSON=1`). Laporan lama dihapus sebelum eksekusi agar kegagalan build tidak dilaporkan dengan data basi.
+- **Kegagalan flaky tetap terlihat.** Retry hanya dianjurkan pada profil `ci`, dan test yang hanya lulus setelah retry dihitung sebagai `flaky` di keluaran gate.
+- **Pemisahan tanggung jawab.** Linting tetap milik `cargo clippy --all-targets -- -D warnings` (dipanggil opsional via `--clippy`); nextest bukan linter.

@@ -1,8 +1,8 @@
 # 1. Pengantar dan Tujuan (Introduction and Goals)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -18,6 +18,7 @@ Dalam era pengembangan perangkat lunak berbasis AI (*AI-assisted / agentic codin
 3. **Pembengkakan Komponen (*SRP Violation*)**: Agen kerap menumpuk ratusan baris kode logika bisnis, presentasi, dan akses database mentah ke dalam satu file tunggal yang monolitik.
 4. **Kebocoran Celah Keamanan Dependensi (*Dependency CVEs*)**: Agen menambahkan package atau memperbarui manifest dependensi tanpa memverifikasi database kerentanan terbuka (*Open Source Vulnerabilities*).
 5. **Pembusukan Arsitektur (*Architecture Drift*)**: Dokumentasi sistem yang dibuat di awal proyek cepat menjadi usang (*stale*) karena tidak terikat langsung dengan riwayat commit Git aktual.
+6. **Kehilangan Cakupan Test Rust (*Silent Doctest Loss*)**: Saat repositori Rust beralih dari `cargo test` ke runner yang lebih cepat seperti `cargo nextest run`, contoh kode di dokumentasi berhenti diuji tanpa ada pipeline yang gagal — cakupan menghilang secara senyap.
 
 **`agent-skills`** mengatasi masalah ini dengan menyediakan rangkaian aturan universal (`GEMINI.md`), panduan disiplin rekayasa (*Old Coder methodology*), dan kakas verifikasi mandiri berbasis AST statis yang berjalan di terminal lokal sebelum perubahan di-commit.
 

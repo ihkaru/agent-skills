@@ -1,8 +1,8 @@
 # 7. Tampilan Penyebaran (Deployment View)
 
 > [!INFO] **Architecture Provenance & Freshness**
-> - **Verified Commit**: `57a19d7` (branch: `main`)
-> - **Verified Timestamp**: `2026-11-05T15:12:00+07:00`
+> - **Verified Commit**: `e1c34a8` (branch: `main`)
+> - **Verified Timestamp**: `2026-11-14T03:35:00+07:00`
 > - **Tracked Paths**: `skills/`, `config/`, `install.sh`
 > - **Drift Status**: `verified`
 
@@ -37,6 +37,7 @@ graph TD
                 BIN_SRP["static-srp-analyzer"]
                 BIN_IMPACT["codegraph-impact"]
                 BIN_VSA["vsa-boundary-checker"]
+                BIN_NEXTEST_GATE["nextest-gate"]
             end
         end
     end
@@ -83,3 +84,10 @@ Berikut adalah pemetaan penyebaran setiap blok pembangun Level 1 ke dalam sistem
    - **Lokasi Fisik**: Disimpan di `skills/thinkstation-coolify/` dan disymlink ke `~/.gemini/config/skills/thinkstation-coolify`.
    - **Kakas Eksekusi**: Ditautkan ke `~/.local/bin/coolify-control` (serta `/usr/local/bin/` jika root).
    - **Konektivitas Jaringan**: Menghubungi ThinkStation Coolify Server via WireGuard Tailscale Mesh (`100.101.49.42`) menggunakan Universal AGY Mesh HTTP API (port 8484 over SOCKS5 proxy `127.0.0.1:1055`) dengan fallback SSH ProxyCommand. Wajib mematuhi Invarian Zero 3rd-Party VPN Rule (dilarang menggunakan VPN eksternal seperti WARP/1.1.1.1/Wireguard saat terhubung ke Tailscale). Infisical Vault dihubungi via HTTPS untuk auto-restorasi kunci SSH.
+
+6. **Rust Nextest Gate**:
+   - **Lokasi Fisik**: Disimpan di `skills/rust-nextest-gauntlet/` dan disymlink ke `~/.gemini/config/skills/rust-nextest-gauntlet`, `~/.agents/skills/rust-nextest-gauntlet`, serta `~/.claude/skills/rust-nextest-gauntlet`.
+   - **Kakas Eksekusi**: Ditautkan ke `~/.local/bin/nextest-gate` (serta `/usr/local/bin/nextest-gate` jika root).
+   - **Biner Pendukung**: Membutuhkan `cargo` dan `cargo-nextest` pada `PATH` target proyek; ketiadaannya dilaporkan sebagai exit `2` dengan petunjuk `cargo install cargo-nextest --locked`.
+   - **Runtime**: Python 3.9+ Standard Library; menulis tool-config JUnit sementara di direktori temp dan menghapusnya setelah eksekusi, sehingga `.config/nextest.toml` repositori tidak pernah dimodifikasi.
+   - **Keluaran Bukti**: Laporan JUnit dibaca dari `target/nextest/<profile>/junit.xml` pada repositori target.
