@@ -5,16 +5,21 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET_HOME="${HOME}"
 TARGET_CONFIG_DIR="${HOME}/.gemini/config"
 TARGET_SKILLS_DIR="${TARGET_CONFIG_DIR}/skills"
 TARGET_BIN_DIR="${HOME}/.local/bin"
 
 if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
     USER_HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
+    TARGET_HOME="${USER_HOME}"
     TARGET_CONFIG_DIR="${USER_HOME}/.gemini/config"
     TARGET_SKILLS_DIR="${TARGET_CONFIG_DIR}/skills"
     TARGET_BIN_DIR="${USER_HOME}/.local/bin"
 fi
+
+# Single Source of Truth for every agent runtime (AGY, Claude Code, OpenCode).
+CANONICAL_SKILLS_DIR="${TARGET_HOME}/.agents/skills"
 
 echo "🚀 Initializing Agent Skills & Tools bootstrap..."
 
@@ -31,19 +36,48 @@ else
     echo "  ℹ️  Existing GEMINI.md found, preserving local config."
 fi
 
-cp "${SCRIPT_DIR}/config/skills.json" "${TARGET_CONFIG_DIR}/skills.json"
-echo "  ✅ Registered ~/.gemini/config/skills.json"
+# AGY CLI does not expand "~" in skills.json, so always write an absolute path.
+cat > "${TARGET_CONFIG_DIR}/skills.json" <<EOF
+{
+  "entries": [
+    {
+      "path": "${CANONICAL_SKILLS_DIR}"
+    }
+  ]
+}
+EOF
+echo "  ✅ Registered ${TARGET_CONFIG_DIR}/skills.json -> ${CANONICAL_SKILLS_DIR}"
 
-# 3. Link all Skills dynamically
-echo "🛠️  Setting up skills..."
+# 3. Link all Skills dynamically into the canonical registry
+echo "🛠️  Setting up skills (SSOT: ${CANONICAL_SKILLS_DIR})..."
+mkdir -p "${CANONICAL_SKILLS_DIR}"
+
+# Legacy discovery paths (AGY CLI + Claude Code) receive per-skill symlinks to
+# the canonical registry, so no physical copy can ever drift from the SSOT.
+LEGACY_SKILLS_DIRS=("${TARGET_SKILLS_DIR}" "${TARGET_HOME}/.claude/skills")
+for legacy_dir in "${LEGACY_SKILLS_DIRS[@]}"; do
+    mkdir -p "${legacy_dir}"
+done
+
 for skill_path in "${SCRIPT_DIR}"/skills/*; do
     if [ -d "${skill_path}" ]; then
         skill_name="$(basename "${skill_path}")"
-        skill_target="${TARGET_SKILLS_DIR}/${skill_name}"
-        rm -rf "${skill_target}"
-        ln -sf "${skill_path}" "${skill_target}"
-        echo "  ✅ Symlinked skill: ${skill_name} -> ${skill_target}"
-        
+
+        rm -rf "${CANONICAL_SKILLS_DIR}/${skill_name}"
+        ln -sf "${skill_path}" "${CANONICAL_SKILLS_DIR}/${skill_name}"
+
+        for legacy_dir in "${LEGACY_SKILLS_DIRS[@]}"; do
+            legacy_target="${legacy_dir}/${skill_name}"
+            if [ -e "${legacy_target}" ] && [ ! -L "${legacy_target}" ]; then
+                echo "  ⚠️  Kept physical copy at ${legacy_target} (not overwritten)."
+                continue
+            fi
+            rm -f "${legacy_target}"
+            ln -sf "${skill_path}" "${legacy_target}"
+        done
+
+        echo "  ✅ Linked skill: ${skill_name} -> ${CANONICAL_SKILLS_DIR}/${skill_name}"
+
         # Make python and shell scripts executable
         chmod +x "${skill_path}"/scripts/*.py "${skill_path}"/scripts/*.sh 2>/dev/null || true
     fi

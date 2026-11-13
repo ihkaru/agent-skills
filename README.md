@@ -71,11 +71,12 @@ curl -fsSL https://raw.githubusercontent.com/ihkaru/agent-skills/main/install.sh
 ```
 
 The installer will:
-1. Register `~/.gemini/config/skills.json` and deploy global `GEMINI.md` rules.
-2. Link all skills into `~/.gemini/config/skills/`.
-3. Auto-bootstrap `osv-scanner` binary if not present.
-4. Expose global executable commands (`osv-scanner-gate`, `coolify-control`, `static-srp-analyzer`, `codegraph-impact`, `vsa-boundary-checker`, `arc42-lint`, `detect-mocks`) into `~/.local/bin/`.
-5. Run verification tests across all toolchains.
+1. Link all skills into the canonical registry `~/.agents/skills/` (Single Source of Truth shared by AGY CLI, Claude Code, and OpenCode).
+2. Register `~/.gemini/config/skills.json` with the **absolute** canonical path (AGY CLI does not expand `~`) and publish `~/.gemini/config/skills` plus `~/.claude/skills` as symlinks to the same registry.
+3. Deploy global `GEMINI.md` rules.
+4. Auto-bootstrap `osv-scanner` binary if not present.
+5. Expose global executable commands (`osv-scanner-gate`, `coolify-control`, `static-srp-analyzer`, `codegraph-impact`, `vsa-boundary-checker`, `arc42-lint`, `detect-mocks`) into `~/.local/bin/`.
+6. Run verification tests across all toolchains.
 
 ---
 
